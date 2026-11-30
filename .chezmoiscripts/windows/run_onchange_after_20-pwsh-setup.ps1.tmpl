@@ -1,0 +1,38 @@
+# PowerShell 側のセットアップ（変更時のみ実行）
+# v2
+$ErrorActionPreference = 'Stop'
+
+# 1) $PROFILE を chezmoi 管理の本体を読み込むローダーにする
+#    $PROFILE は OneDrive のドキュメント配下にあり場所が環境で変わるため、本体は ~/.config/powershell に置く
+$profilePath = pwsh -NoProfile -NoLogo -Command '$PROFILE.CurrentUserCurrentHost'
+$loader = @'
+# chezmoi 管理のプロファイル本体を読み込む（編集は `chezmoi edit ~/.config/powershell/profile.ps1`）
+$__p = Join-Path $HOME ".config/powershell/profile.ps1"
+if (Test-Path $__p) { . $__p }
+'@
+New-Item -ItemType Directory -Force (Split-Path $profilePath) | Out-Null
+if (Test-Path $profilePath) {
+    $current = Get-Content $profilePath -Raw
+    if ($current -ne $loader) {
+        Copy-Item $profilePath "$profilePath.bak-$(Get-Date -Format yyyyMMddHHmmss)"
+    }
+}
+Set-Content -Path $profilePath -Value $loader -Encoding utf8
+Write-Host "[chezmoi] `$PROFILE をローダーに設定: $profilePath" -ForegroundColor Cyan
+
+# 2) PowerShell モジュール
+foreach ($m in 'PSFzf') {
+    if (-not (Get-Module -ListAvailable $m)) {
+        Write-Host "[chezmoi] Install-Module $m" -ForegroundColor Cyan
+        Install-Module $m -Scope CurrentUser -Force -AcceptLicense
+    }
+}
+
+# 3) mise の shims をユーザー PATH の先頭に置く（エディタや GUI からも mise のツールが見えるように）
+$shims = Join-Path $env:LOCALAPPDATA 'mise\shims'
+$userPath = [Environment]::GetEnvironmentVariable('Path', 'User') -split ';' | Where-Object { $_ }
+if ($userPath[0] -ne $shims) {
+    $newPath = @($shims) + ($userPath | Where-Object { $_ -ne $shims })
+    [Environment]::SetEnvironmentVariable('Path', ($newPath -join ';'), 'User')
+    Write-Host "[chezmoi] mise shims をユーザー PATH の先頭に追加" -ForegroundColor Cyan
+}

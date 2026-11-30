@@ -1,0 +1,8 @@
+README.md
+docs/
+
+{{- if ne .chezmoi.os "windows" }}
+# Windows 専用の設定は他 OS では展開しない
+.wezterm.lua
+.chezmoiscripts/windows/**
+{{- end }}

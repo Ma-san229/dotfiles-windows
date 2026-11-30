@@ -1,0 +1,6 @@
+# mise の設定が変わったときだけ実行される
+# config hash: {{ include "dot_config/mise/config.toml" | sha256sum }}
+$ErrorActionPreference = 'Stop'
+Write-Host "[chezmoi] mise install を実行します" -ForegroundColor Cyan
+mise install --yes
+mise prune --yes 2>$null

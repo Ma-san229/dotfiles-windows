@@ -1,0 +1,63 @@
+# mise グローバル設定（chezmoi 管理: ~/.local/share/chezmoi/dot_config/mise/config.toml）
+# 編集は `chezmoi edit ~/.config/mise/config.toml`。保存後 `chezmoi apply` で `mise install` まで走る。
+# 秘密情報（APIキー・トークン）は書かない。秘密は 1Password（op）から読むか、
+# プロジェクトの mise.local.toml（.gitignore 済み）に置く。
+
+[tools]
+# --- ランタイム ---
+node = "lts"            # Node.js は LTS に追従
+pnpm = "10"             # 既存プロジェクト（video-agent など）に合わせて 10 系に固定
+bun = "latest"
+python = "3.14"         # 実体は uv 管理の Python
+uv = "latest"           # Python の実行・依存管理
+
+# --- dotfiles / 認証・クラウド CLI ---
+chezmoi = "latest"
+gh = "latest"                       # GitHub CLI
+"1password-cli" = "latest"          # 1Password CLI（op）
+cloudflared = "latest"              # Cloudflare Tunnel
+"npm:wrangler" = "latest"           # Cloudflare Workers / Pages / R2 / D1
+
+# --- 開発ツール ---
+terraform = "latest"                # IaC
+biome = "latest"                    # JS/TS のフォーマッタ + リンタ
+"npm:playwright" = "latest"         # E2E テスト（ブラウザは `playwright install` で取得）
+jj = "latest"                       # Jujutsu: Git 互換の新しい VCS（LFS / submodule 非対応に注意）
+"github:Cretezy/lazyjj" = "latest"  # jj の TUI
+difftastic = "latest"               # difft: 構文を理解した diff
+
+# --- シェルを快適にする CLI ---
+fzf = "latest"          # あいまい検索（Ctrl+T / Ctrl+R）
+zoxide = "latest"       # 賢い cd（z / zi）
+starship = "latest"     # プロンプト
+ripgrep = "latest"      # rg: 高速 grep
+fd = "latest"           # 高速 find
+bat = "latest"          # シンタックスハイライト付き cat
+"github:eza-community/eza" = "latest"   # ls の代替
+delta = "latest"        # git diff を見やすく
+lazygit = "latest"      # git の TUI
+lazydocker = "latest"   # docker の TUI
+jq = "latest"
+yq = "latest"
+yazi = "latest"         # ファイルマネージャ TUI
+dust = "latest"         # du の代替
+bottom = "latest"       # btm: top の代替（Windows 対応）
+tealdeer = "latest"     # tldr: コマンドの早見表
+just = "latest"         # タスクランナー
+hyperfine = "latest"    # ベンチマーク
+gitleaks = "latest"     # 秘密情報のコミット防止
+usage = "latest"        # mise の補完に使用
+
+[settings]
+experimental = true
+idiomatic_version_file_enable_tools = ["node", "python"]  # .nvmrc / .python-version も読む
+python.uv_venv_auto = true   # プロジェクトの .venv を uv で自動作成・有効化
+jobs = 8
+
+[env]
+PNPM_HOME = "{{env.LOCALAPPDATA}}/pnpm"
+UV_PYTHON_PREFERENCE = "managed"   # システムの Python ではなく uv 管理の Python を使う
+PYTHONUTF8 = "1"                   # Windows で文字化けを防ぐ
+BAT_THEME = "Monokai Extended"
+FZF_DEFAULT_COMMAND = "fd --type f --hidden --exclude .git"
+FZF_DEFAULT_OPTS = "--height 40% --layout reverse --border"

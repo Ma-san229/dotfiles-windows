@@ -1,0 +1,18 @@
+{{- /* chezmoi init 時に一度だけ聞かれ、~/.config/chezmoi/chezmoi.toml に保存される。リポジトリには入らない。 */ -}}
+{{- $name := promptStringOnce . "name" "Git の user.name" -}}
+{{- $email := promptStringOnce . "email" "Git の user.email" -}}
+
+[data]
+    name = {{ $name | quote }}
+    email = {{ $email | quote }}
+
+[edit]
+    command = "code"
+    args = ["--wait"]
+
+[diff]
+    pager = "delta"
+
+[interpreters.ps1]
+    command = "pwsh"
+    args = ["-NoLogo", "-NoProfile"]
